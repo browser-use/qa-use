@@ -113,6 +113,7 @@ pnpm run test:types
 
 - 🤖 **[BrowserUse Documentation](https://docs.browser-use.com)** - Learn about AI browser automation
 - 🌐 **[BrowserUse Cloud](https://cloud.browser-use.com)** - Try BrowserUse in your browser
+- 📦 **[Browser Use Box](https://browser-use.com/bux)** - Run BrowserUse workflows from an always-on Linux box with Telegram control and a persistent cloud browser. Watch the [15-second demo](https://www.tiktok.com/@browser_use/video/7639824093721758989) or self-host it from the [open-source repo](https://github.com/browser-use/bux).
 - 📧 **[Resend Documentation](https://resend.com/docs)** - Email integration guide
 - ⚡ **[Inngest Documentation](https://inngest.com/docs)** - Background job processing
 
