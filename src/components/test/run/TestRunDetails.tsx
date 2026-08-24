@@ -1,9 +1,10 @@
 'use client'
 
 import { CheckCircle, Monitor } from 'lucide-react'
-import { Fragment, useMemo } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 
 import type { TTestRun } from '@/app/suite/[suiteId]/test/[testId]/run/[testRunId]/loader'
+import { LivePreview as LivePreviewComponent } from '@/components/LivePreview'
 import { Polling } from '@/components/Polling'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { RunStatusBadge } from '@/components/shared/RunStatusBadge'
@@ -12,9 +13,9 @@ import { SectionHeader } from '@/components/shared/SectionHeader'
 import { formatDate } from '@/components/shared/utils'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { TRunStatus } from '@/lib/db/schema'
-
 export function TestRunDetails({ run }: { run: TTestRun }) {
   const { test, error, status, publicShareUrl, liveUrl, testRunSteps } = run
+  const [selectedStep, setSelectedStep] = useState<number | null>(null)
 
   const actions = useMemo(() => {
     const actions = [{ link: `/suite/${run.test.suiteId}/test/${run.test.id}`, label: 'View Test' }]
@@ -27,6 +28,7 @@ export function TestRunDetails({ run }: { run: TTestRun }) {
   }, [run.test.suiteId, run.test.id, publicShareUrl])
 
   const back = useMemo(() => {
+    // ... existing back logic
     if (run.suiteRunId) {
       return { href: `/suite/${run.test.suiteId}/run/${run.suiteRunId}`, label: 'Back to Suite Run' }
     }
@@ -59,15 +61,21 @@ export function TestRunDetails({ run }: { run: TTestRun }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {testRunSteps.map((trs) => (
-                <TableRow key={trs.id}>
-                  <TableCell>
-                    <RunStatusIcon status={trs.status} />
-                  </TableCell>
-                  <TableCell>{trs.testStep.order}</TableCell>
-                  <TableCell>{trs.testStep.description}</TableCell>
-                </TableRow>
-              ))}
+              {[...testRunSteps]
+                .sort((a, b) => a.testStep.order - b.testStep.order)
+                .map((trs, index) => (
+                  <TableRow
+                    key={trs.id}
+                    className={`cursor-pointer hover:bg-gray-50 ${selectedStep === index ? 'bg-blue-50' : ''}`}
+                    onClick={() => setSelectedStep(index)}
+                  >
+                    <TableCell>
+                      <RunStatusIcon status={trs.status} />
+                    </TableCell>
+                    <TableCell>{trs.testStep.order}</TableCell>
+                    <TableCell>{trs.testStep.description}</TableCell>
+                  </TableRow>
+                ))}
 
               <TableRow>
                 <TableCell>
@@ -115,13 +123,10 @@ export function LivePreview({
   sharedUrl: string | null | undefined
 }) {
   return (
-    <div
-      className="w-full flex flex-col items-center justify-center relative overflow-hidden border border-gray-300 rounded-xs"
-      style={{ aspectRatio: '1280/1050', minHeight: '400px' }}
-    >
-      {status === 'running' && liveUrl ? (
-        <iframe src={liveUrl} className="w-full h-full border-0" title="Live test preview" allow="fullscreen" />
-      ) : status === 'pending' || status === 'running' ? (
+    <div className="w-full flex flex-col items-center justify-center relative overflow-hidden rounded-xs">
+      <LivePreviewComponent liveUrl={liveUrl ?? undefined} />
+
+      {status === 'pending' || status === 'running' ? (
         <TestRunPlaceholder />
       ) : (
         <TestFinishedPlaceholder sharedUrl={sharedUrl} />
@@ -133,10 +138,10 @@ export function LivePreview({
 function TestRunPlaceholder() {
   return (
     <Fragment>
-      <Monitor className="w-12 h-12 mb-4 text-gray-300" />
+      <Monitor className="w-12 h-12 my-4 text-gray-300" />
       <div className="text-center">
-        <p className="font-medium mb-2">Live preview not available</p>
-        <p className="text-sm">Preview will appear when test is running</p>
+        <p className="font-medium mb-2">Live preview listo</p>
+        <p className="text-sm">Conecta a noVNC del contenedor cuando la ejecución inicie.</p>
       </div>
     </Fragment>
   )
@@ -145,7 +150,7 @@ function TestRunPlaceholder() {
 function TestFinishedPlaceholder({ sharedUrl }: { sharedUrl: string | null | undefined }) {
   return (
     <Fragment>
-      <CheckCircle className="w-12 h-12 mb-4 text-gray-300" />
+      <CheckCircle className="w-12 h-12 my-4 text-gray-300" />
       <div className="text-center">
         <p className="font-medium mb-2">Test completed</p>
 
